@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暖阳花房 · 植物养成小游戏</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --cream:#FBF6EC;
+  --card:#FFFDF8;
+  --line:#EFE3D0;
+  --ink:#4A4036;
+  --ink-soft:#8B7D6B;
+  --green:#7FA88A;
+  --green-deep:#5C8A6C;
+  --terracotta:#D98E6A;
+  --gold:#E7B34E;
+  --shadow:0 12px 34px rgba(146,116,82,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 600px at 12% -10%, #FFF6DF 0%, rgba(255,246,223,0) 60%),
+    radial-gradient(900px 500px at 92% 0%, #EAF3E6 0%, rgba(234,243,230,0) 55%),
+    linear-gradient(180deg,#FDF9F0 0%, #F8F1E3 100%);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+/* ===== 背景漂浮花粉 ===== */
+.pollen{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.pollen i{position:absolute;display:block;border-radius:50%;background:#F3D9A4;opacity:.45;animation:float linear infinite}
+@keyframes float{
+  0%{transform:translate3d(0,110vh,0) scale(.7);opacity:0}
+  15%{opacity:.5}
+  85%{opacity:.4}
+  100%{transform:translate3d(30px,-10vh,0) scale(1.1);opacity:0}
+}
+/* ===== 顶部栏 ===== */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  backdrop-filter:blur(10px);
+  background:rgba(253,249,240,.82);
+  border-bottom:1px solid rgba(239,227,208,.8);
+}
+.topbar-inner{
+  max-width:1180px;margin:0 auto;padding:14px 22px;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{
+  width:38px;height:38px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#CDE7C6,#A8CDA4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);
+  font-size:20px;
+}
+.brand h1{
+  font-family:"Noto Serif SC",serif;font-size:20px;margin:0;letter-spacing:2px;font-weight:700;
+}
+.brand small{display:block;font-size:11px;color:var(--ink-soft);letter-spacing:1px;margin-top:1px}
+.stats{margin-left:auto;display:flex;align-items:center;gap:10px}
+.stat{
+  display:flex;align-items:center;gap:7px;
+  background:#FFFDF7;border:1px solid var(--line);border-radius:999px;
+  padding:7px 15px;font-weight:600;font-size:14px;box-shadow:0 3px 10px rgba(146,116,82,.06);
+}
+.stat .ico{font-size:15px}
+.stat.coin strong{color:#B8862A;font-variant-numeric:tabular-nums}
+.stat small{color:var(--ink-soft);font-weight:400}
+/* ===== 主体布局 ===== */
+.layout{
+  position:relative;z-index:1;
+  max-width:1180px;margin:22px auto 60px;padding:0 22px;
+  display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:20px;align-items:start;
+}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+}
+/* 花园 */
+.garden{padding:20px 20px 24px}
+.garden-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:0 4px}
+.garden-head h2{font-family:"Noto Serif SC",serif;font-size:19px;margin:0;letter-spacing:1px}
+.garden-head p{margin:0;font-size:12.5px;color:var(--ink-soft)}
+.garden-head .sun{margin-left:auto;font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:6px}
+.plots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.plot{
+  position:relative;border:0;padding:0;cursor:pointer;text-align:left;
+  border-radius:20px;overflow:hidden;
+  background:linear-gradient(180deg,#FBF4E6 0%,#F6EBD6 100%);
+  box-shadow:inset 0 0 0 1px rgba(228,210,181,.9);
+  transition:transform .25s ease, box-shadow .25s ease;
+  font-family:inherit;color:inherit;
+  min-height:186px;
+  display:flex;flex-direction:column;
+}
+.plot:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1px rgba(228,210,181,.9),0 12px 24px rgba(146,116,82,.14)}
+.plot.is-empty{background:linear-gradient(180deg,#FBF6EA,#F7EFDD);border:1.5px dashed #E3D2B4;box-shadow:none}
+.plot.is-empty:hover{background:linear-gradient(180deg,#FDF9EF,#F8F1E0)}
+.plot.is-selected{box-shadow:inset 0 0 0 2px var(--green),0 12px 26px rgba(127,168,138,.22)}
+.plot.is-ripe{box-shadow:inset 0 0 0 2px #E9C77A,0 0 0 4px rgba(233,199,122,.18),0 12px 26px rgba(214,178,110,.2);animation:ripePulse 2.6s ease-in-out infinite}
+@keyframes ripePulse{0%,100%{box-shadow:inset 0 0 0 2px #E9C77A,0 0 0 4px rgba(233,199,122,.16),0 12px 26px rgba(214,178,110,.18)}50%{box-shadow:inset 0 0 0 2px #E9C77A,0 0 0 8px rgba(233,199,122,.10),0 12px 26px rgba(214,178,110,.26)}}
+.plot .art{flex:1;display:grid;place-items:center;padding:10px 8px 0}
+.plot .art svg{width:100%;height:auto;max-height:158px;display:block}
+.plot .meta{padding:0 12px 12px}
+.plot .name{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+.plot .stage{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+.bar{height:6px;border-radius:99px;background:#EFE3CE;margin-top:8px;overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#A9D3AB,#7FA88A);transition:width .5s cubic-bezier(.2,.9,.3,1.1)}
+.plot.is-ripe .bar > i{background:linear-gradient(90deg,#F3D48B,#E7B34E)}
+.ripe-tag{
+  position:absolute;top:10px;right:10px;background:#FFF7E4;color:#A9761D;
+  font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid #F0DDB0;font-weight:600;
+}
+.empty-inner{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#B6A489}
+.empty-inner .plus{
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:#FFFDF6;border:1.5px dashed #DCC7A4;font-size:22px;color:#C4AE8A;
+}
+.empty-inner span{font-size:12.5px}
+/* 侧栏 */
+.side{display:flex;flex-direction:column;gap:18px;position:sticky;top:86px}
+.panel{padding:18px}
+.panel h3{
+  font-family:"Noto Serif SC",serif;font-size:15px;margin:0 0 12px;letter-spacing:1px;
+  display:flex;align-items:center;gap:8px;
+}
+.panel h3 .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.placeholder{text-align:center;padding:26px 10px;color:var(--ink-soft);font-size:13px;line-height:1.9}
+.placeholder .big{font-size:34px;display:block;margin-bottom:6px;opacity:.75}
+/* 详情 */
+.detail-art{display:grid;place-items:center;background:linear-gradient(180deg,#FBF4E6,#F7EEDD);border-radius:18px;padding:6px}
+.detail-art svg{width:150px;height:auto;display:block}
+.detail-title{display:flex;align-items:baseline;gap:8px;margin:14px 2px 2px}
+.detail-title .nm{font-family:"Noto Serif SC",serif;font-size:18px;font-weight:700}
+.kind{
+  font-size:11px;color:#7C8C6F;background:#EEF4E8;border:1px solid #DCE8D3;
+  padding:2px 8px;border-radius:99px;
+}
+.flowerword{font-size:12px;color:var(--ink-soft);margin:0 2px 12px;font-style:italic}
+.needs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.need{
+  display:flex;align-items:center;gap:8px;background:#FBF6EC;border:1px solid #EFE3CE;
+  border-radius:12px;padding:7px 10px;font-size:12.5px;
+}
+.need .ci{font-size:14px}
+.need .cnt{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink-soft);font-size:12px}
+.need.full{background:#F1F7ED;border-color:#D9E8D0}
+.need.full .cnt{color:var(--green-deep)}
+.progress-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.progress-row .bar{flex:1;margin:0;height:8px}
+.progress-row b{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-weight:600}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.act{
+  border:1px solid #E7DAC4;background:#FFFDF8;border-radius:14px;padding:11px 8px;
+  font-family:inherit;font-size:13px;color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:.2s;font-weight:500;
+}
+.act:hover:not(:disabled){background:#F5FAF2;border-color:#CFE3C6;transform:translateY(-1px)}
+.act:active:not(:disabled){transform:translateY(0) scale(.985)}
+.act:disabled{opacity:.42;cursor:not-allowed;background:#F5F1E8}
+.act .ci{font-size:15px}
+.harvest{
+  width:100%;margin-top:12px;border:0;border-radius:16px;padding:13px;cursor:pointer;
+  font-family:inherit;font-size:14.5px;font-weight:700;color:#4A3A16;letter-spacing:1px;
+  background:linear-gradient(135deg,#F7DE9E,#E9BF62);
+  box-shadow:0 10px 22px rgba(214,178,110,.32);
+  transition:.2s;
+}
+.harvest:hover{transform:translateY(-2px);box-shadow:0 14px 26px rgba(214,178,110,.4)}
+/* 篮子 */
+.basket-list{display:flex;flex-direction:column;gap:8px}
+.bitem{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;
+  background:#FBF6EC;border:1px solid #EFE3CE;
+}
+.bitem .bname{font-size:13px;font-weight:600}
+.bitem .bprice{font-size:11.5px;color:var(--ink-soft)}
+.sell{
+  margin-left:auto;border:1px solid #E3D3B6;background:#FFFDF7;color:#96702B;
+  border-radius:99px;padding:6px 14px;font-family:inherit;font-size:12.5px;cursor:pointer;
+  transition:.2s;font-weight:600;
+}
+.sell:hover{background:#FBF0D8;border-color:#E3C68C}
+.empty-tip{font-size:12.5px;color:var(--ink-soft);text-align:center;padding:12px;line-height:1.8}
+/* ===== 商店 ===== */
+.shop-overlay{
+  position:fixed;inset:0;z-index:60;display:none;
+  background:rgba(74,64,54,.28);backdrop-filter:blur(3px);
+  padding:34px 18px;overflow:auto;
+}
+.shop-overlay.open{display:block}
+.shop{
+  max-width:960px;margin:0 auto;border-radius:26px;overflow:hidden;
+  animation:slideUp .3s cubic-bezier(.2,.9,.3,1.1);
+}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.shop-head{
+  display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#FFFDF8,#FBF6EA);
+}
+.shop-head h2{font-family:"Noto Serif SC",serif;font-size:18px;margin:0;letter-spacing:1px}
+.shop-head p{margin:0;font-size:12px;color:var(--ink-soft)}
+.shop-head .close{
+  margin-left:auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+  background:#FFFDF8;cursor:pointer;font-size:16px;color:var(--ink-soft);line-height:1;
+}
+.shop-head .close:hover{background:#F5EFE2}
+.shop-grid{padding:18px 22px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:14px}
+.sitem{
+  border:1px solid var(--line);border-radius:20px;background:#FFFDF8;padding:10px 12px 12px;
+  display:flex;flex-direction:column;transition:.22s;
+}
+.sitem:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(146,116,82,.12)}
+.sitem .prev{height:88px;display:grid;place-items:center;background:linear-gradient(180deg,#FBF4E6,#F7EEDD);border-radius:14px;overflow:hidden}
+.sitem .prev svg{height:86px;width:auto}
+.sitem .sname{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:13.5px;font-weight:600}
+.sitem .sdesc{font-size:11.5px;color:var(--ink-soft);margin-top:3px;min-height:32px;line-height:1.45}
+.sitem .srow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.price{font-size:13px;font-weight:700;color:#B8862A}
+.buy{
+  margin-left:auto;border:0;border-radius:99px;padding:7px 15px;font-family:inherit;font-size:12.5px;
+  font-weight:600;color:#fff;background:linear-gradient(135deg,#8FBE97,#6C9C79);cursor:pointer;transition:.2s;
+}
+.buy:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.buy:disabled{background:#DED6C6;cursor:not-allowed;transform:none}
+/* ===== 提示 ===== */
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);z-index:99;
+  background:rgba(74,64,54,.92);color:#FFF9EC;padding:11px 20px;border-radius:99px;
+  font-size:13px;letter-spacing:.5px;opacity:0;transition:.28s ease;pointer-events:none;
+  box-shadow:0 12px 28px rgba(74,64,54,.28);max-width:86vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* 闪光 */
+.spark{position:absolute;pointer-events:none;font-size:14px;animation:sparkUp .9s ease-out forwards;z-index:5}
+@keyframes sparkUp{
+  0%{opacity:0;transform:translate(0,0) scale(.6)}
+  30%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx),-46px) scale(1.1)}
+}
+.pop{animation:popIn .5s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes popIn{0%{transform:scale(.86)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.footnote{max-width:1180px;margin:0 auto 40px;padding:0 26px;font-size:11.5px;color:#B3A48F;text-align:center;position:relative;z-index:1}
+@media(max-width:1020px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static}
+  .plots{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .topbar-inner{padding:12px 16px}
+  .layout{padding:0 14px;margin-top:16px}
+  .plots{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .plot{min-height:168px}
+  .brand h1{font-size:17px}
+  .stats{gap:7px}
+  .stat{padding:6px 11px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="pollen" id="pollen"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="mark">🌿</div>
+      <div>
+        <h1>暖阳花房</h1>
+        <small>慢慢种，慢慢开</small>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat coin"><span class="ico">🪙</span><strong id="coinNum">60</strong></div>
+      <div class="stat"><span class="ico">🌱</span><span id="plotNum">0</span><small>/ 8 盆</small></div>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ===== 花园 ===== -->
+  <section class="garden card">
+    <div class="garden-head">
+      <h2>我的小花园</h2>
+      <p>浇浇水、晒晒光，陪着它们一点点长大</p>
+      <div class="sun">☁️ 今天也是适合生长的一天</div>
+    </div>
+    <div class="plots" id="plots"></div>
+  </section>
+
+  <!-- ===== 侧栏 ===== -->
+  <aside class="side">
+    <section class="panel card" id="detail"></section>
+    <section class="panel card">
+      <h3><span class="dot"></span>小竹篮</h3>
+      <div id="basket"></div>
+    </section>
+  </aside>
+</main>
+
+<div class="footnote">进度会自动保存在这台设备的浏览器里 · 关掉页面也不会消失</div>
+
+<!-- ===== 种子商店 ===== -->
+<div class="shop-overlay" id="shopOverlay">
+  <div class="shop card">
+    <div class="shop-head">
+      <div>
+        <h2>种子与种球</h2>
+        <p>挑一样带回家吧，它会慢慢长大，开出属于你的花</p>
+      </div>
+      <button class="close" id="shopClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   1. 基础数据
+   ============================================================ */
+const PLOT_COUNT = 8;
+const SAVE_KEY = 'warm-greenhouse-v1';
+const START_COINS = 60;
+
+/* 每一株植物的性格都写在这里：
+   needs 就是它这一生需要的照顾次数 —— 喝够水、晒够太阳、吃够肥、修够枝 */
+const SPECIES = [
+  { id:'sunflower', name:'向日葵', kind:'种子', price:14, sell:36,
+    needs:{water:2,sun:3,fert:1,prune:1}, habit:'stem', bloom:'daisy',
+    petal:'#FFCB52', petal2:'#F5B93C', core:'#8A5A2B', leaf:'#7FAE76',
+    pot:'#D99C74', desc:'一整个白天都在追着太阳转脑袋',
+    word:'花语｜沉默的爱，永远朝着光' },
+
+  { id:'tulip', name:'郁金香', kind:'种球', price:18, sell:46,
+    needs:{water:2,sun:2,fert:1,prune:1}, habit:'stem', bloom:'cup',
+    petal:'#F4869C', petal2:'#FBB3C1', core:'#E96A85', leaf:'#8CBB86',
+    pot:'#D9A579', desc:'把春天卷成一只小小的酒杯',
+    word:'花语｜体贴与温柔的告白' },
+
+  { id:'daisy', name:'小雏菊', kind:'种子', price:12, sell:30,
+    needs:{water:2,sun:2,fert:1,prune:1}, habit:'stem', bloom:'daisy',
+    petal:'#FFFDF6', petal2:'#F7F2E2', core:'#F0C64E', leaf:'#8FC08A',
+    pot:'#E0A87F', desc:'墙角也能活得很好，笑起来小小的',
+    word:'花语｜藏在心里的喜欢' },
+
+  { id:'hydrangea', name:'绣球花', kind:'种子', price:26, sell:66,
+    needs:{water:3,sun:1,fert:1,prune:1}, habit:'shrub', bloom:'cluster',
+    petal:'#9BB8E8', petal2:'#C3D5F3', core:'#7FA3DE', leaf:'#7FAE7A',
+    pot:'#CF9877', desc:'喝饱水就把自己开成一团云',
+    word:'花语｜团圆，与一直在一起' },
+
+  { id:'lavender', name:'薰衣草', kind:'种子', price:22, sell:56,
+    needs:{water:1,sun:3,fert:1,prune:1}, habit:'shrub', bloom:'spike',
+    petal:'#B49AD8', petal2:'#CBB6E8', core:'#9C7FC8', leaf:'#96AE8C',
+    pot:'#D6A183', desc:'越晒越香，风一吹整条街都闻得到',
+    word:'花语｜等待，也是一种温柔' },
+
+  { id:'rose', name:'玫瑰', kind:'种子', price:30, sell:76,
+    needs:{water:2,sun:2,fert:2,prune:2}, habit:'shrub', bloom:'rose',
+    petal:'#E9777F', petal2:'#F49BA1', core:'#D65A65', leaf:'#6F9F72',
+    pot:'#C98F6E', desc:'有点小脾气，但值得你多花点心思',
+    word:'花语｜被认真对待的心意' },
+
+  { id:'strawberry', name:'草莓', kind:'种子', price:20, sell:52,
+    needs:{water:2,sun:2,fert:1,prune:1}, habit:'shrub', bloom:'berry',
+    berry:'#E9615F', leaf:'#7FAE76',
+    pot:'#D9A07A', desc:'开小白花，然后偷偷结一篮子甜',
+    word:'果实｜甜甜的东西需要慢慢等' },
+
+  { id:'tomato', name:'小番茄', kind:'种子', price:16, sell:42,
+    needs:{water:3,sun:2,fert:1,prune:1}, habit:'stem', bloom:'berry',
+    berry:'#E8704E', leaf:'#7FAC6F',
+    pot:'#D59C76', desc:'晒够太阳，就红成一串小灯笼',
+    word:'果实｜夏天最实在的礼物' },
+
+  { id:'succulent', name:'多肉', kind:'小苗', price:24, sell:58,
+    needs:{water:1,sun:3,fert:1,prune:1}, habit:'succulent', bloom:'rosette',
+    petal:'#A9CBA6', petal2:'#C6DEC4', core:'#8CB98C', leaf:'#A9CBA6',
+    pot:'#DFA882', desc:'不太需要你操心，但会悄悄长胖',
+    word:'习性｜少打扰，是它喜欢的方式' },
+
+  { id:'cactus', name:'仙人掌', kind:'小苗', price:20, sell:50,
+    needs:{water:1,sun:3,fert:1,prune:1}, habit:'cactus', bloom:'cactus',
+    petal:'#F7A8B8', petal2:'#FBC6CF', core:'#ED8B9E', leaf:'#7FB07F',
+    pot:'#D79A72', desc:'带刺的家伙，也会为你开一朵花',
+    word:'花语｜坚硬的外壳下藏着柔软' },
+
+  { id:'lily', name:'铃兰', kind:'种球', price:34, sell:84,
+    needs:{water:2,sun:1,fert:2,prune:1}, habit:'stem', bloom:'bell',
+    petal:'#FFFDF4', petal2:'#F1EBDA', core:'#DCE3C9', leaf:'#8CBB86',
+    pot:'#D5A584', desc:'一串小铃铛，风过的时候像在说悄悄话',
+    word:'花语｜幸福会回来' },
+
+  { id:'mint', name:'薄荷', kind:'种子', price:12, sell:28,
+    needs:{water:2,sun:2,fert:1,prune:1}, habit:'shrub', bloom:'herb',
+    petal:'#8FC28C', petal2:'#AAD5A4', core:'#7BAE7A', leaf:'#8FC28C',
+    pot:'#DCA67F', desc:'随便摘两片叶子，整杯水都清凉了',
+    word:'习性｜越剪越旺，越活越精神' }
+];
+
+const STAGE_NAMES = ['种子','发芽','长叶','花苞','盛开'];
+const STAGE_NAMES_FRUIT = ['种子','发芽','长叶','盛花期','结果'];
+
+const CARE = {
+  water:{ icon:'💧', label:'浇水',   full:'它已经喝饱啦，别泡着它～' },
+  sun:  { icon:'☀️', label:'晒太阳', full:'太阳晒得刚刚好，再晒要蔫了～' },
+  fert: { icon:'🍂', label:'施肥',   full:'营养够啦，吃太多会撑到的～' },
+  prune:{ icon:'✂️', label:'修剪',   full:'已经修得很精神啦，再剪它会疼的～' }
+};
+const CARE_KEYS = ['water','sun','fert','prune'];
+
+/* ============================================================
+   2. 状态
+   ============================================================ */
+let state = { coins:START_COINS, plots:new Array(PLOT_COUNT).fill(null), basket:[], selected:null };
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    const s = JSON.parse(raw);
+    if(!s || !Array.isArray(s.plots)) return null;
+    s.plots = s.plots.concat(new Array(PLOT_COUNT).fill(null)).slice(0, PLOT_COUNT);
+    s.basket = Array.isArray(s.basket) ? s.basket : [];
+    s.coins = typeof s.coins === 'number' ? s.coins : START_COINS;
+    s.selected = typeof s.selected === 'number' ? s.selected : null;
+    return s;
+  }catch(e){ return null; }
+}
+function saveState(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){}
+}
+const saved = loadState();
+if(saved) state = saved;
+
+const SP = id => SPECIES.find(s => s.id === id);
+const isFruit = sp => sp.bloom === 'berry';
+const needTotal = sp => CARE_KEYS.reduce((n,k) => n + (sp.needs[k] || 0), 0);
+function doneTotal(p){
+  const sp = SP(p.sid);
+  return CARE_KEYS.reduce((n,k) => n + Math.min(p.done[k] || 0, sp.needs[k] || 0), 0);
+}
+function progressOf(p){
+  const sp = SP(p.sid);
+  return Math.min(1, doneTotal(p) / Math.max(1, needTotal(sp)));
+}
+function stageOf(p){
+  if(!p) return 0;
+  const r = progressOf(p);
+  if(r >= 1) return 4;
+  if(r >= 0.74) return 3;
+  if(r >= 0.44) return 2;
+  if(r > 0) return 1;
+  return 0;
+}
+const isRipe = p => p && progressOf(p) >= 1;
+
+/* ============================================================
+   3. 植物插画（纯 SVG，无外部图片）
+   ============================================================ */
+function potArt(color){
+  return `
+    <ellipse cx="60" cy="130" rx="27" ry="4.6" fill="#6B4B33" opacity=".10"/>
+    <path d="M33 101 h54 l-6.5 25.5 a7 7 0 0 1 -6.9 5.5 h-27.2 a7 7 0 0 1 -6.9 -5.5 Z" fill="${color}"/>
+    <path d="M33 101 h54 l-1.6 6.4 h-50.8 Z" fill="#FFFFFF" opacity=".30"/>
+    <path d="M39 114 h42 l-2.2 9 a4 4 0 0 1 -4 3.2 h-29.6 a4 4 0 0 1 -4 -3.2 Z" fill="#000000" opacity=".05"/>
+    <ellipse cx="60" cy="101" rx="27" ry="6.6" fill="#7C5439"/>
+    <ellipse cx="60" cy="101" rx="27" ry="6.6" fill="none" stroke="#000000" stroke-opacity=".06"/>
+    <ellipse cx="60" cy="100" rx="21" ry="4.4" fill="#8E6242"/>
+  `;
+}
+function leafPath(x, y, ang, len, color, dir){
+  const w = len * 0.46;
+  return `<g transform="translate(${x} ${y}) rotate(${ang})">
+    <path d="M0 0 C ${dir*len*0.35} ${-w} ${dir*len*0.85} ${-w*0.75} ${dir*len} 0 C ${dir*len*0.85} ${w*0.75} ${dir*len*0.35} ${w} 0 0 Z" fill="${color}"/>
+    <path d="M0 0 L ${dir*len*0.82} 0" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.1" fill="none"/>
+  </g>`;
+}
+function budArt(cx, cy, color, dark){
+  return `<g>
+    <path d="M${cx} ${cy+13} C ${cx-11} ${cy+6} ${cx-10} ${cy-12} ${cx} ${cy-19} C ${cx+10} ${cy-12} ${cx+11} ${cy+6} ${cx} ${cy+13} Z" fill="${color}"/>
+    <path d="M${cx} ${cy+13} C ${cx-4} ${cy+2} ${cx-3} ${cy-10} ${cx} ${cy-17} C ${cx+3} ${cy-10} ${cx+4} ${cy+2} ${cx} ${cy+13} Z" fill="${dark}" opacity=".55"/>
+    <path d="M${cx-6} ${cy+11} q6 5 12 0 q-4 6 -12 0 Z" fill="#7FAE76"/>
+  </g>`;
+}
+function flowerArt(sp, cx, cy, s){
+  const p = sp.petal, p2 = sp.petal2 || sp.petal, core = sp.core || '#F0C64E';
+  const R = 15 * s;
+  switch(sp.bloom){
+    case 'daisy': {
+      const n = 12, out = [];
+      for(let i=0;i<n;i++){
+        out.push(`<ellipse cx="0" cy="${-R*0.66}" rx="${R*0.2}" ry="${R*0.66}" fill="${p}" transform="rotate(${i*360/n})"/>`);
+        out.push(`<ellipse cx="0" cy="${-R*0.62}" rx="${R*0.09}" ry="${R*0.5}" fill="${p2}" opacity=".8" transform="rotate(${i*360/n})"/>`);
+      }
+      return `<g transform="translate(${cx} ${cy}) scale(${s})">
+        ${out.join('')}
+        <circle r="${R*0.46}" fill="${core}"/>
+        <circle r="${R*0.46}" fill="none" stroke="#8A5A2B" stroke-opacity=".18" stroke-width="1"/>
+        ${[0,1,2,3,4,5].map(i=>`<circle cx="${Math.cos(i*60*Math.PI/180)*R*0.22}" cy="${Math.sin(i*60*Math.PI/180)*R*0.22}" r="${R*0.06}" fill="#6E4322" opacity=".35"/>`).join('')}
+      </g>`;
+    }
+    case 'cup': {
+      return `<g transform="translate(${cx} ${cy}) scale(${s})">
+        <path d="M-13 7 C -17 -13 -8 -21 -3.5 -12 L -3.5 4 Z" fill="${p2}"/>
+        <path d="M13 7 C 17 -13 8 -21 3.5 -12 L 3.5 4 Z" fill="${p2}"/>
+        <path d="M-6 8 C -11 -12 -4 -22 0 -22 C 4 -22 11 -12 6 8 C 3 11 -3 11 -6 8 Z" fill="${p}"/>
+        <path d="M0 -20 C 3 -12 3 -2 0 6" stroke="${core}" stroke-opacity=".4" stroke-width="1.4" fill="none"/>
+        <path d="M-11 6 C -13 -8 -8 -16 -5 -10 Z" fill="#FFFFFF" opacity=".18"/>
+      </g>`;
+    }
+    case 'cluster': {
+      const pts = [[0,-11],[-11,-4],[11,-4],[-6,7],[6,7],[0,0],[-13,-12],[13,-12]];
+      return `<g transform="translate(${cx} ${cy}) scale(${s})">
+        <circle r="17" fill="${p}" opacity=".22"/>
+        ${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6.4" fill="${i%2? p2 : p}"/><circle cx="${x-1.6}" cy="${y-1.8}" r="1.8" fill="#fff" opacity=".55"/>`).join('')}
+      </g>`;
+    }
+    case 'spike': {
+      const items = [];
+      for(let i=0;i<7;i++){
+        const y = -22 + i*5.4, x = (i%2? 1:-1) * (2 + i*0.5);
+        items.push(`<ellipse cx="${x}" cy="${y}" rx="4.6" ry="6.2" fill="${i%2? p2 : p}" transform="rotate(${i%2?18:-18} ${x} ${y})"/>`);
+      }
+      return `<g transform="translate(${cx} ${cy}) scale(${s})">${items.join('')}</g>`;
+    }
+    case 'rose': {
+      const rings = [[15, p, 5, 0], [11, p2, 5, 36], [7.5, core, 4, 18]];
+      return `<g transform="translate(${cx} ${cy}) scale(${s})">
+        ${rings.map(([rr, c, n, off]) =>
+          Array.from({length:n}, (_, i) =>
+            `<ellipse cx="0" cy="${-rr*0.5}" rx="${rr*0.56}" ry="${rr*0.66}" fill="${c}" transform="rotate(${i*360/n + off})"/>`
+          ).join('')
+        ).join('')}
+        <circle r="3.6" fill="#FFFFFF" opacity=".3"/>
+        <path d="M-4 -1 C -4 -5 0 -6 2 -4 C 4 -2 2 1 0 1" fill="none" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="1.3" stroke-linecap="round"/>
+      </g>`;
+    }
+    case 'bell': {
+      const bells = [[-9,-4],[-3,3],[3,3],[9,-4]];
+      return `<g transform="translate(${cx} ${cy}) scale(${s})">
+        <path d="M-14 -4 q14 -6 28 0" stroke="#9CC08F" stroke-width="1.6" fill="none"/>
+        ${bells.map(([x,y])=>`<g transform="translate(${x} ${y})">
+          <path d="M-4.6 4 C -5.4 -4 -2 -7 0 -7 C 2 -7 5.4 -4 4.6 4 Z" fill="${p}"/>
+          <path d="M-3 4 q3 3 6 0" fill="${p2}"/>
+        </g>`).join('')}
+      </g>`;
+    }
+    case 'berry': {
+      return `<g transform="translate(${cx} ${cy}) scale(${s})">
+        <g>
+          ${[0,1,2,3,4].map(i=>`<ellipse cx="0" cy="-5" rx="2.1" ry="3.4" fill="#FFFDF6" transform="rotate(${i*72})"/>`).join('')}
+          <circle r="2.6" fill="#F0C64E"/>
+        </g>
+      </g>`;
+    }
+    case 'rosette': {
+      const layers = [[13,'#9CC49A'],[10,'#B3D4AF'],[7.2,'#CBE2C7'],[4.4,'#DDEED9']];
+      return `<g transform="translate(${cx} ${cy}) scale(${s})">
+        ${layers.map(([r,c],li)=>`<g>
+          ${[0,1,2,3,4,5,6,7].map(i=>`<ellipse cx="0" cy="${-r*0.55}" rx="${r*0.3}" ry="${r*0.62}" fill="${c}" transform="rotate(${i*45 + li*22})"/>`).join('')}
+        </g>`).join('')}
+      </g>`;
+    }
+    case 'cactus': {
+      return `<g transform="translate(${cx} ${cy}) scale(${s})">
+        ${[0,1,2,3,4].map(i=>`<ellipse cx="0" cy="-4.5" rx="2.4" ry="4" fill="${p}" transform="rotate(${i*72})"/>`).join('')}
+        <circle r="2.8" fill="${core}"/>
+      </g>`;
+    }
+    default: return '';
+  }
+}
+function fruitArt(sp, cx, cy, s){
+  const b = sp.berry || '#E9615F';
+  return `<g transform="translate(${cx} ${cy}) scale(${s})">
+    <path d="M0 -12 q-1 -5 3 -7" stroke="#7FAE76" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="-7" cy="2" r="7.2" fill="${b}"/>
+    <circle cx="7" cy="3" r="6.4" fill="${b}"/>
+    <circle cx="0" cy="9" r="6.6" fill="${b}"/>
+    <circle cx="-9" cy="-1" r="1.8" fill="#fff" opacity=".6"/>
+    <circle cx="5" cy="1" r="1.5" fill="#fff" opacity=".55"/>
+    <circle cx="-2" cy="7" r="1.5" fill="#fff" opacity=".5"/>
+    <path d="M-7 -4 q7 -3 14 0" stroke="${sp.leaf}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+  </g>`;
+}
+function herbTop(sp, cx, cy, s){
+  const l = sp.leaf;
+  return `<g transform="translate(${cx} ${cy}) scale(${s})">
+    ${[-32,-14,0,14,32].map((a,i)=>{
+      const len = 15 - Math.abs(i-2)*2;
+      return `<g transform="rotate(${a})"><path d="M0 0 C 5 -${len*0.5} 6 -${len*0.9} 0 -${len} C -6 -${len*0.9} -5 -${len*0.5} 0 0 Z" fill="${i%2? l : '#A6CFA0'}"/></g>`;
+    }).join('')}
+    <circle r="2.2" fill="#C7E3BE"/>
+  </g>`;
+}
+
+/* 主绘制：一张植物在不同阶段的插画 */
+function plantSVG(sp, stage){
+  const leaf = sp.leaf || '#8FBF8B';
+  const leafLight = '#B4D8AE';
+  let body = '';
+  const cur = (stage===3 || stage===4) ? (stage===4 ? 1 : 0.92) : 1;
+
+  if(sp.habit === 'succulent'){
+    const r = [0, 7, 11, 14, 16][stage];
+    const cx = 60, cy = 100;
+    if(stage === 0){
+      body += `<ellipse cx="60" cy="98" rx="7" ry="3" fill="#8E6242"/>
+               <ellipse cx="60" cy="96" rx="4" ry="3" fill="#9B7A55"/>`;
+    }else{
+      body += `<path d="M60 100 L60 96" stroke="#8CB98C" stroke-width="3"/>`;
+      const layers = [[r, '#9CC49A'], [r*0.78, '#B3D4AF'], [r*0.56, '#CBE2C7'], [r*0.34, '#DDEED9']];
+      layers.forEach(([rr, c], li) => {
+        const n = 9 - li;
+        for(let i=0;i<n;i++){
+          body += `<ellipse cx="${cx}" cy="${96 - rr*0.55}" rx="${rr*0.32}" ry="${rr*0.68}" fill="${c}"
+                    transform="rotate(${i*360/n + li*18} ${cx} 96)"/>`;
+        }
+      });
+      body += `<circle cx="${cx}" cy="96" r="2.4" fill="#EAF4E5"/>`;
+    }
+    if(stage === 4){
+      body += `<path d="M60 96 q2 -8 8 -12" stroke="#C9B48F" stroke-width="1.6" fill="none"/>
+               <g transform="translate(68 82) scale(.7)">${flowerArt({petal:'#F6B9C6',petal2:'#FBD4DC',core:'#EDA9B9',bloom:'cactus'},0,0,1)}</g>`;
+    }
+  }
+  else if(sp.habit === 'cactus'){
+    const hh = [0, 22, 40, 54, 60][stage];
+    if(stage === 0){
+      body += `<ellipse cx="60" cy="98" rx="7" ry="3.4" fill="#8E6242"/>`;
+    }else{
+      const w = 13 + stage*1.4;
+      body += `<rect x="${60-w/2}" y="${100-hh}" width="${w}" height="${hh+2}" rx="${w/2}" fill="#7FB07F"/>
+               <rect x="${60-w/2+2}" y="${100-hh+3}" width="${w*0.34}" height="${hh-6}" rx="${w*0.17}" fill="#FFFFFF" opacity=".16"/>`;
+      if(stage >= 2){
+        body += `<path d="M${60-w/2} ${100-hh*0.55} q-9 0 -9 -8 l0 -7" stroke="#7FB07F" stroke-width="7.5" fill="none" stroke-linecap="round"/>`;
+        body += `<path d="M${60+w/2} ${100-hh*0.42} q9 0 9 -8 l0 -6" stroke="#7FB07F" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+      }
+      /* 小刺 */
+      for(let i=0;i<7;i++){
+        const y = 100 - hh + 8 + i*(hh-10)/7;
+        body += `<circle cx="${60-w/2+1.4}" cy="${y}" r=".9" fill="#5E8B5E" opacity=".55"/>
+                 <circle cx="${60+w/2-1.4}" cy="${y}" r=".9" fill="#5E8B5E" opacity=".55"/>`;
+      }
+      if(stage === 3){
+        body += budArt(60, 100-hh-6, '#F7A8B8', '#ED8B9E');
+      }else if(stage === 4){
+        body += flowerArt(sp, 60, 100-hh-2, 1);
+      }
+    }
+  }
+  else{
+    /* 有茎的植物：stem / shrub */
+    const heights = [0, 18, 38, 52, 58];
+    const hh = heights[stage];
+    const topY = 100 - hh;
+    const topX = 60;
+
+    if(stage === 0){
+      body += `<ellipse cx="60" cy="97" rx="8" ry="4" fill="#8E6242"/>
+               <path d="M60 96 q0 -6 5 -8" stroke="#8FBF8B" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+               <ellipse cx="65" cy="87" rx="4" ry="2.6" fill="${leaf}" transform="rotate(-30 65 87)"/>
+               <ellipse cx="58" cy="90" rx="3.4" ry="2.2" fill="${leafLight}" transform="rotate(28 58 90)"/>`;
+    }else{
+      const curve = sp.habit === 'shrub' ? 4 : -3;
+      body += `<path d="M60 100 C ${60+curve} ${100-hh*0.45} ${60-curve} ${100-hh*0.8} ${topX} ${topY}"
+                stroke="${leaf}" stroke-width="${stage===1?2.4:3.2}" fill="none" stroke-linecap="round"/>`;
+
+      /* 叶子 */
+      const leafCount = stage === 1 ? 2 : 4;
+      for(let i=0;i<leafCount;i++){
+        const yy = 100 - (hh*(i+1.1))/(leafCount+1.1);
+        const dir = i%2 === 0 ? 1 : -1;
+        const len = (stage === 1 ? 14 : 23) - i*1.6;
+        const ang = dir === 1 ? -22 - i*3 : 202 + i*3;
+        body += leafPath(60, yy, ang, len, i%2? leaf : leafLight, dir);
+      }
+      if(stage >= 3){
+        body += leafPath(60, 100 - hh*0.92, -140, 13, leafLight, 1);
+        body += leafPath(60, 100 - hh*0.88, 220, 12, leaf, -1);
+      }
+      if(stage >= 2 && sp.habit === 'shrub'){
+        body += leafPath(60, 100 - hh*0.85, -120, 13, leafLight, 1);
+        body += leafPath(60, 100 - hh*0.72, 250, 12, leaf, -1);
+      }
+
+      /* 顶端 */
+      if(stage === 3){
+        body += budArt(topX, topY - 4, sp.petal2 || sp.petal, sp.petal);
+      }else if(stage === 4){
+        if(isFruit(sp)) body += fruitArt(sp, topX, topY - 4, cur);
+        else if(sp.bloom === 'herb') body += herbTop(sp, topX, topY + 2, cur);
+        else body += flowerArt(sp, topX, topY - 2, cur);
+      }
+    }
+  }
+
+  return `<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="60" cy="131" rx="26" ry="4.4" fill="#6B4B33" opacity=".09"/>
+    ${body}
+    ${potArt(sp.pot || '#D9A07A')}
+  </svg>`;
+}
+
+/* ============================================================
+   4. 渲染
+   ============================================================ */
+const $ = id => document.getElementById(id);
+
+function renderHeader(){
+  $('coinNum').textContent = state.coins;
+  const n = state.plots.filter(Boolean).length;
+  $('plotNum').textContent = n;
+}
+
+function renderPlots(){
+  const wrap = $('plots');
+  wrap.innerHTML = state.plots.map((p, i) => {
+    if(!p){
+      return `<button class="plot is-empty" data-plot="${i}" aria-label="空花盆，点击播种">
+        <div class="empty-inner">
+          <span class="plus">＋</span>
+          <span>一个空花盆</span>
+          <span style="font-size:11px;opacity:.8">点这里去挑种子</span>
+        </div>
+      </button>`;
+    }
+    const sp = SP(p.sid);
+    const st = stageOf(p);
+    const ripe = isRipe(p);
+    const names = isFruit(sp) ? STAGE_NAMES_FRUIT : STAGE_NAMES;
+    const pct = Math.round(progressOf(p) * 100);
+    const sel = state.selected === i ? ' is-selected' : '';
+    return `<button class="plot${ripe?' is-ripe':''}${sel}" data-plot="${i}" aria-label="${sp.name}，${names[st]}阶段">
+      ${ripe ? `<span class="ripe-tag">可以收获 ✨</span>` : ''}
+      <div class="art" data-art="${i}">${plantSVG(sp, st)}</div>
+      <div class="meta">
+        <div class="name"><span>${sp.name}</span></div>
+        <div class="stage">${names[st]} · ${pct}%</div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </div>
+    </button>`;
+  }).join('');
+}
+
+function renderDetail(){
+  const el = $('detail');
+  const idx = state.selected;
+  const p = (idx !== null && state.plots[idx]) ? state.plots[idx] : null;
+
+  if(!p){
+    el.innerHTML = `<h3><span class="dot"></span>照顾小贴士</h3>
+      <div class="placeholder">
+        <span class="big">🌱</span>
+        点一个花盆，开始照顾它吧<br>
+        买种子 → 浇水晒太阳 → 开花 → 卖掉换金币
+      </div>`;
+    return;
+  }
+  const sp = SP(p.sid);
+  const st = stageOf(p);
+  const names = isFruit(sp) ? STAGE_NAMES_FRUIT : STAGE_NAMES;
+  const pct = Math.round(progressOf(p) * 100);
+  const ripe = isRipe(p);
+
+  const needHtml = CARE_KEYS.filter(k => (sp.needs[k]||0) > 0).map(k => {
+    const need = sp.needs[k], done = Math.min(p.done[k]||0, need);
+    const full = done >= need;
+    return `<div class="need${full?' full':''}">
+      <span class="ci">${CARE[k].icon}</span>
+      <span>${CARE[k].label}</span>
+      <span class="cnt">${full ? '✓ 已满足' : done + ' / ' + need}</span>
+    </div>`;
+  }).join('');
+
+  const actHtml = CARE_KEYS.filter(k => (sp.needs[k]||0) > 0).map(k => {
+    const need = sp.needs[k], done = Math.min(p.done[k]||0, need);
+    const full = done >= need;
+    return `<button class="act" data-care="${k}" ${full?'disabled':''}>
+      <span class="ci">${CARE[k].icon}</span><span>${CARE[k].label}</span>
+    </button>`;
+  }).join('');
+
+  el.innerHTML = `
+    <h3><span class="dot"></span>${sp.name}的小档案</h3>
+    <div class="detail-art">${plantSVG(sp, st)}</div>
+    <div class="detail-title">
+      <span class="nm">${sp.name}</span>
+      <span class="kind">${sp.kind}</span>
+    </div>
+    <p class="flowerword">${sp.word}</p>
+    <div class="progress-row">
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <b>${names[st]} ${pct}%</b>
+    </div>
+    <div class="needs">${needHtml}</div>
+    ${ripe
+      ? `<button class="harvest" data-harvest="1">收 下 它 · 可得 🪙 ${sp.sell}</button>`
+      : `<div class="actions">${actHtml}</div>`}
+  `;
+}
+
+function renderBasket(){
+  const el = $('basket');
+  if(!state.basket.length){
+    el.innerHTML = `<div class="empty-tip">还空着呐～<br>等花开了果实熟了，就会装进来</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="basket-list">${state.basket.map((it, i) => {
+    const sp = SP(it.sid);
+    return `<div class="bitem">
+      <span style="font-size:16px">${isFruit(sp) ? '🍓' : '💐'}</span>
+      <div>
+        <div class="bname">${sp.name}${isFruit(sp) ? ' · 果实' : '花束'}</div>
+        <div class="bprice">可卖 🪙 ${sp.sell}</div>
+      </div>
+      <button class="sell" data-sell="${i}">卖出</button>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function renderShop(){
+  $('shopGrid').innerHTML = SPECIES.map(sp => {
+    const afford = state.coins >= sp.price;
+    const emptyLeft = state.plots.some(p => !p);
+    const disabled = !afford || !emptyLeft;
+    const needsStr = [['water','💧'],['sun','☀️'],['fert','🍂'],['prune','✂️']]
+      .filter(([k]) => sp.needs[k] > 0)
+      .map(([k,ic]) => `${ic}${sp.needs[k]}`).join('  ');
+    return `<div class="sitem">
+      <div class="prev">${plantSVG(sp, 4)}</div>
+      <div class="sname"><span>${sp.name}</span><span class="kind">${sp.kind}</span></div>
+      <div class="sdesc">${sp.desc}<br><span style="opacity:.8">照顾：${needsStr}</span></div>
+      <div class="srow">
+        <span class="price">🪙 ${sp.price}</span>
+        <button class="buy" data-buy="${sp.id}" ${disabled?'disabled':''}>
+          ${!emptyLeft ? '没空盆了' : (afford ? '带回家' : '金币不够')}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll(){
+  renderHeader();
+  renderPlots();
+  renderDetail();
+  renderBasket();
+  if($('shopOverlay').classList.contains('open')) renderShop();
+}
+
+/* ============================================================
+   5. 交互
+   ============================================================ */
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 1900);
+}
+function sparkleAt(idx, chars){
+  const host = document.querySelector(`[data-art="${idx}"]`);
+  if(!host) return;
+  host.style.position = 'relative';
+  chars = chars || ['✨','✧','🌿','·'];
+  for(let i=0;i<7;i++){
+    const s = document.createElement('span');
+    s.className = 'spark';
+    s.textContent = chars[Math.floor(Math.random()*chars.length)];
+    s.style.left = (25 + Math.random()*50) + '%';
+    s.style.top  = (35 + Math.random()*35) + '%';
+    s.style.setProperty('--dx', (Math.random()*40-20) + 'px');
+    s.style.animationDelay = (i*40) + 'ms';
+    host.appendChild(s);
+    setTimeout(() => s.remove(), 1200);
+  }
+  host.querySelector('svg')?.classList.add('pop');
+  setTimeout(() => host.querySelector('svg')?.classList.remove('pop'), 600);
+}
+
+function care(idx, type){
+  const p = state.plots[idx];
+  if(!p) return;
+  const sp = SP(p.sid);
+  if(!sp.needs[type]) return;
+  if((p.done[type]||0) >= sp.needs[type]){ toast(CARE[type].full); return; }
+
+  const before = stageOf(p);
+  p.done[type] = (p.done[type]||0) + 1;
+  const after = stageOf(p);
+
+  const say = {
+    water: ['咕嘟咕嘟，喝饱啦','叶子舒展开了，谢谢你的水','水珠顺着叶脉滑下去了'],
+    sun:   ['伸了个懒腰，朝光的方向歪了歪头','暖暖的，晒得很舒服','叶子亮了一点'],
+    fert:  ['慢慢吃，别急','土里有了香甜的味道','脚下暖烘烘的'],
+    prune: ['剪掉一点点，剩下的会长得更好','清爽多了','伤口很快就会好的']
+  }[type];
+  toast(say[Math.floor(Math.random()*say.length)]);
+
+  sparkleAt(idx, type === 'water' ? ['💧','·'] : type === 'sun' ? ['☀️','✧'] : type === 'prune' ? ['🌿','·'] : ['🍂','✧']);
+
+  if(after > before){
+    const names = isFruit(sp) ? STAGE_NAMES_FRUIT : STAGE_NAMES;
+    setTimeout(() => toast(`${sp.name}${names[after]}了！`), 600);
+  }
+  if(progressOf(p) >= 1 && before < 4){
+    setTimeout(() => toast(isFruit(sp) ? '结果啦！可以去收获咯～' : '开花啦！可以去收获咯～'), 900);
+  }
+  saveState();
+  renderAll();
+}
+
+function plantSpecies(sid, plotIdx){
+  const sp = SP(sid);
+  let idx = typeof plotIdx === 'number' && !state.plots[plotIdx] ? plotIdx : state.plots.indexOf(null);
+  if(idx < 0){ toast('花盆都满啦，先卖掉几盆吧'); return false; }
+  if(state.coins < sp.price){ toast('金币还不太够呢'); return false; }
+
+  state.coins -= sp.price;
+  state.plots[idx] = { sid, done:{water:0,sun:0,fert:0,prune:0}, born:Date.now() };
+  state.selected = idx;
+  toast(`${sp.name}种下啦，好好照顾它～`);
+  saveState();
+  renderAll();
+  sparkleAt(idx, ['🌱','✦']);
+  return true;
+}
+
+function harvest(idx){
+  const p = state.plots[idx];
+  if(!p || !isRipe(p)) return;
+  const sp = SP(p.sid);
+  state.basket.push({ sid:p.sid, at:Date.now() });
+  state.plots[idx] = null;
+  if(state.selected === idx) state.selected = null;
+  toast(`收下了一束${sp.name}，放进小竹篮啦`);
+  saveState();
+  renderAll();
+}
+
+function sell(index){
+  const it = state.basket[index];
+  if(!it) return;
+  const sp = SP(it.sid);
+  state.coins += sp.sell;
+  state.basket.splice(index, 1);
+  toast(`${sp.name}卖出 🪙 ${sp.sell}`);
+  saveState();
+  renderAll();
+}
+
+/* 事件绑定 */
+$('plots').addEventListener('click', e => {
+  const btn = e.target.closest('[data-plot]');
+  if(!btn) return;
+  const idx = Number(btn.dataset.plot);
+  if(!state.plots[idx]){
+    state.selected = null;
+    openShop(idx);
+    return;
+  }
+  state.selected = idx;
+  saveState();
+  renderPlots();
+  renderDetail();
+  if(window.innerWidth < 1020) $('detail').scrollIntoView({behavior:'smooth', block:'center'});
+});
+
+$('detail').addEventListener('click', e => {
+  const careBtn = e.target.closest('[data-care]');
+  if(careBtn){ care(state.selected, careBtn.dataset.care); return; }
+  if(e.target.closest('[data-harvest]')){ harvest(state.selected); }
+});
+
+$('basket').addEventListener('click', e => {
+  const b = e.target.closest('[data-sell]');
+  if(b) sell(Number(b.dataset.sell));
+});
+
+/* 商店 */
+let shopTargetPlot = null;
+function openShop(plotIdx){
+  shopTargetPlot = typeof plotIdx === 'number' ? plotIdx : null;
+  renderShop();
+  $('shopOverlay').classList.add('open');
+}
+function closeShop(){ $('shopOverlay').classList.remove('open'); }
+
+$('shopClose').addEventListener('click', closeShop);
+$('shopOverlay').addEventListener('click', e => {
+  if(e.target === $('shopOverlay')) closeShop();
+});
+$('shopGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-buy]');
+  if(!b) return;
+  const ok = plantSpecies(b.dataset.buy, shopTargetPlot);
+  if(ok) closeShop();
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeShop();
+});
+
+/* 花粉粒子 */
+(function pollen(){
+  const wrap = $('pollen');
+  const n = 16;
+  for(let i=0;i<n;i++){
+    const d = document.createElement('i');
+    const size = 3 + Math.random()*5;
+    d.style.width = size+'px';
+    d.style.height = size+'px';
+    d.style.left = (Math.random()*100)+'%';
+    d.style.animationDuration = (16 + Math.random()*18)+'s';
+    d.style.animationDelay = (-Math.random()*20)+'s';
+    d.style.opacity = 0.25 + Math.random()*0.3;
+    if(i%3===0) d.style.background = '#CFE0C2';
+    wrap.appendChild(d);
+  }
+})();
+
+/* 首次进入 */
+renderAll();
+</script>
+</body>
+</html>
